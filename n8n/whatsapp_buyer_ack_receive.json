@@ -1,0 +1,51 @@
+{
+  "name": "VerityFlow - receive buyer reply (WhatsApp button) -> VerityFlow API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-inbound",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "wa-webhook",
+      "name": "WhatsApp inbound webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "notes": "Register this URL as the WhatsApp Cloud API webhook (messages field). Meta's GET verification handshake is handled by the 'verify' workflow or n8n's WhatsApp Trigger node."
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const changes = item.json.body?.entry?.[0]?.changes ?? [];\n  for (const ch of changes) {\n    for (const m of ch.value?.messages ?? []) {\n      const payload = m.button?.payload ?? m.interactive?.button_reply?.id;\n      if (!payload || !payload.includes('|')) continue;\n      const [decision, token] = payload.split('|');\n      if (!['CONFIRM', 'DISPUTE'].includes(decision)) continue;\n      out.push({ json: { token, decision, from_phone: m.from } });\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "parse",
+      "name": "Parse button reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.VERITYFLOW_API_URL }}/api/webhooks/whatsapp-ack",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-VerityFlow-Secret", "value": "={{ $env.VERITYFLOW_SHARED_SECRET }}" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "forward",
+      "name": "Forward to VerityFlow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "WhatsApp inbound webhook": { "main": [[{ "node": "Parse button reply", "type": "main", "index": 0 }]] },
+    "Parse button reply": { "main": [[{ "node": "Forward to VerityFlow", "type": "main", "index": 0 }]] }
+  },
+  "settings": {}
+}

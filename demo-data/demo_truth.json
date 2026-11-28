@@ -1,0 +1,13 @@
+{
+ "supplier_name": "Demo Textiles (Pvt) Ltd",
+ "supplier_ntn": "12345678",
+ "buyer_name": "Demo Retail Co.",
+ "buyer_ntn": "76543210",
+ "fbr_invoice_number": "12345678DI1763600000042",
+ "invoice_date": "2026-11-20",
+ "due_date": "2026-12-20",
+ "currency": "PKR",
+ "subtotal_minor": 847457628,
+ "tax_minor": 152542372,
+ "total_minor": 1000000000
+}

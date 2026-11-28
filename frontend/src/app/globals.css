@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* ───────────────────────── VerityFlow · "Ledger & Ink" ─────────────────────────
+   Hand-picked, not generated: cream ledger paper, near-black green ink, a deep forest green for every action
+   (the colour of money and of an approved stamp), tangerine + butter-yellow highlighter for the fun bits,
+   Avalanche red reserved for the on-chain seal. No blue→purple gradients anywhere.
+   Semantic: green = verified · crimson = rejected · ochre = review · denim = chain/info.
+   Token names are kept from the first theme: `ink` is the page, `fg` is text, `saffron` is the primary colour. */
+@theme inline {
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+
+  --color-ink: #f5f0e6;      /* cream ledger paper */
+  --color-ink-2: #ece6d8;
+  --color-surface: #fffcf5;
+  --color-surface-2: #efe9dc;
+  --color-line: rgb(22 33 28 / 0.11);
+  --color-line-strong: rgb(22 33 28 / 0.2);
+  --color-fg: #16211c;       /* ink */
+  --color-fg-2: #44514a;
+  --color-fg-3: #66736b;
+
+  --color-saffron: #0f4c3a;  /* primary: forest */
+  --color-tang: #ff7a2f;     /* tangerine: fun accent */
+  --color-butter: #ffd166;   /* highlighter */
+  --color-mint: #1d8a52;     /* verified */
+  --color-iris: #2f6db5;     /* chain / info */
+  --color-violet: #3b5ba5;
+  --color-pink: #ff7a2f;
+  --color-rose: #d1283b;     /* rejected */
+  --color-amber: #b7791f;    /* review */
+  --color-avax: #e84142;     /* Avalanche seal */
+  --color-paper: #fffaf0;    /* the invoice sheet */
+  --color-bank-a: #1f9e8f;
+  --color-bank-b: #3b5ba5;
+  --color-bank-c: #e08e0b;
+
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-scan: scan 1.6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  --animate-spin-slow: spin 24s linear infinite;
+}
+
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes scan { 0%, 100% { top: 4%; opacity: 0.2; } 50% { top: 92%; opacity: 1; } }
+@keyframes pulse-ring { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(2.2); opacity: 0; } }
+
+html { color-scheme: light; scroll-behavior: smooth; background: var(--color-ink); }
+html.vf-cursor, html.vf-cursor a, html.vf-cursor button, html.vf-cursor [data-cursor], html.vf-cursor label { cursor: none; }
+body { background: var(--color-ink); color: var(--color-fg); -webkit-font-smoothing: antialiased; font-size: 16px; }
+::selection { background: #ffd166; color: var(--color-fg); }
+:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 3px; border-radius: 6px; }
+
+.font-display { font-variation-settings: "SOFT" 60, "opsz" 144; letter-spacing: -0.025em; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* brand text: forest ink with a butter highlighter swiped behind it (animates in once) */
+.text-brand {
+  color: var(--color-saffron);
+  background-image: linear-gradient(100deg, transparent 0.15em, rgb(255 209 102 / 0.85) 0.2em, rgb(255 209 102 / 0.65) 96%, transparent);
+  background-repeat: no-repeat; background-size: 100% 0.42em; background-position: 0 88%;
+  padding: 0 0.08em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  animation: swipe 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+@keyframes swipe { from { background-size: 0% 0.42em; } to { background-size: 100% 0.42em; } }
+.text-shimmer {
+  background: linear-gradient(90deg, var(--color-fg-3) 0%, var(--color-fg) 50%, var(--color-fg-3) 100%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: var(--animate-shimmer);
+}
+
+/* Cards: white sheets with a hairline and a soft, long shadow */
+.panel {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgb(22 33 28 / 0.04), 0 18px 40px -28px rgb(22 33 28 / 0.35);
+}
+.glass {
+  background: rgb(255 255 255 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 24px 60px -34px rgb(22 33 28 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(22 33 28 / 0.04);
+  backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+}
+.glass-strong {
+  background: rgb(255 255 255 / 0.9);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 30px 70px -40px rgb(22 33 28 / 0.5);
+  backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+}
+.bento {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 2px rgb(22 33 28 / 0.04), 0 24px 50px -34px rgb(22 33 28 / 0.4);
+  transform-style: preserve-3d;
+}
+.bento-edge {
+  position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+/* Tactile primary button: a physical key that presses down */
+.key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 14px; padding: 0.9rem 1.5rem; font-weight: 700; font-size: 16px;
+  background: var(--color-saffron); color: #fff;
+  box-shadow: 0 5px 0 #08291f, 0 14px 30px -12px rgb(15 76 58 / 0.6);
+  transition: transform 120ms, box-shadow 120ms;
+}
+.key:hover { transform: translateY(2px); box-shadow: 0 3px 0 #08291f, 0 10px 24px -12px rgb(15 76 58 / 0.6); }
+.key:active { transform: translateY(5px); box-shadow: 0 0 0 #08291f; }
+.key-ghost {
+  display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 14px; padding: 0.9rem 1.4rem; font-weight: 700; font-size: 16px;
+  background: #fff; color: var(--color-fg); border: 1px solid var(--color-line-strong);
+  box-shadow: 0 5px 0 rgb(22 33 28 / 0.12); transition: transform 120ms, box-shadow 120ms;
+}
+.key-ghost:hover { transform: translateY(2px); box-shadow: 0 3px 0 rgb(22 33 28 / 0.12); }
+
+/* kept for older call sites: a calm brand strip (no rainbow) */
+.chamak { background: #0f4c3a; }
+.chamak-move { }
+.phool { }
+
+/* Spotlight cards set --x/--y on mousemove */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, -20%), rgb(15 76 58 / 0.06), transparent 45%);
+  opacity: var(--o, 0); transition: opacity 0.3s;
+}
+.spotlight::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: radial-gradient(240px circle at var(--x, 50%) var(--y, -20%), rgb(15 76 58 / 0.55), transparent 50%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: var(--o, 0); transition: opacity 0.3s;
+}
+
+/* Active element: a slow-turning cobalt → red edge */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin-angle { to { --angle: 360deg; } }
+.ring-live { position: relative; isolation: isolate; }
+.ring-live::before {
+  content: ""; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; z-index: -1; pointer-events: none;
+  background: conic-gradient(from var(--angle), #0f4c3a, #ff7a2f, #ffd166, #0f4c3a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin-angle 6s linear infinite;
+}
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: ""; position: absolute; inset: -40%; pointer-events: none; transform: translateX(-120%) rotate(18deg);
+  background: linear-gradient(90deg, transparent 40%, rgb(15 76 58 / 0.06) 50%, transparent 60%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sheen:hover::after { transform: translateX(120%) rotate(18deg); }
+
+/* Ruled ledger paper (background texture) */
+.ledger {
+  background-image:
+    linear-gradient(rgb(22 33 28 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(22 33 28 / 0.03) 1px, transparent 1px);
+  background-size: 100% 32px, 32px 100%;
+}
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+}
+
+/* Form controls */
+input, select, textarea {
+  @apply rounded-xl border border-fg/15 bg-white px-3 py-2 text-sm text-fg outline-none transition placeholder:text-fg-3 focus:border-saffron focus:ring-4 focus:ring-saffron/15;
+}
+select option { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* hand-written margin notes */
+.hand { font-family: var(--font-hand); font-weight: 600; letter-spacing: 0; line-height: 1.05; }
+/* stickers: a slight wobble on hover */
+.sticker { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sticker:hover { transform: rotate(-4deg) scale(1.06); }
+
+/* ───────── Workspace glass: frosted cards over the living mesh ───────── */
+.glass-obj {
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.18));
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 20px 40px -24px rgb(22 33 28 / 0.35);
+  backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
+}
+.ws .panel, .ws .bento, .ws-glass {
+  background: linear-gradient(160deg, rgb(255 253 248 / 0.72), rgb(255 253 248 / 0.5));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(22 33 28 / 0.04), 0 24px 50px -30px rgb(22 33 28 / 0.4);
+  backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+}
+/* light sweep across glass on hover */
+.ws .panel, .ws .bento { position: relative; overflow: hidden; }
+.ws .panel::after, .ws .bento::after {
+  content: ""; position: absolute; inset: -50%; pointer-events: none; transform: translateX(-110%) rotate(20deg);
+  background: linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ws .panel:hover::after, .ws .bento:hover::after { transform: translateX(110%) rotate(20deg); }

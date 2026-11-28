@@ -1,0 +1,6 @@
+{
+  "filter_paths": "lib/|test/|script/",
+  "exclude_dependencies": true,
+  "detectors_to_exclude": "uninitialized-local,timestamp",
+  "_triage": "uninitialized-local: mask/digests rely on Solidity zero-initialisation by design. timestamp: expiry windows are minutes-hours; Avalanche validators can only skew seconds. Reviewed; source kept byte-identical to the Snowtrace-verified deployment."
+}

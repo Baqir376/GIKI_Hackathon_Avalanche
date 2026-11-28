@@ -1,0 +1,59 @@
+{
+  "name": "VerityFlow - send buyer acknowledgment request (WhatsApp)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "verityflow-buyer-ack",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "VerityFlow webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.headers['x-verityflow-secret'] }}",
+              "value2": "={{ $env.VERITYFLOW_SHARED_SECRET }}"
+            }
+          ]
+        }
+      },
+      "id": "check-secret",
+      "name": "Shared secret OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.body.buyer_phone }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"verityflow_invoice_confirm\",\n    \"language\": { \"code\": \"en\" },\n    \"components\": [\n      { \"type\": \"body\", \"parameters\": [\n        { \"type\": \"text\", \"text\": \"{{ $json.body.supplier_name }}\" },\n        { \"type\": \"text\", \"text\": \"{{ $json.body.invoice_number }}\" },\n        { \"type\": \"text\", \"text\": \"{{ $json.body.amount }}\" },\n        { \"type\": \"text\", \"text\": \"{{ $json.body.due_date }}\" }\n      ]},\n      { \"type\": \"button\", \"sub_type\": \"quick_reply\", \"index\": \"0\", \"parameters\": [ { \"type\": \"payload\", \"payload\": \"CONFIRM|{{ $json.body.token }}\" } ] },\n      { \"type\": \"button\", \"sub_type\": \"quick_reply\", \"index\": \"1\", \"parameters\": [ { \"type\": \"payload\", \"payload\": \"DISPUTE|{{ $json.body.token }}\" } ] }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "send-whatsapp",
+      "name": "Send WhatsApp template",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, -80],
+      "credentials": { "httpHeaderAuth": { "id": "", "name": "WhatsApp Cloud API token (Authorization: Bearer ...)" } }
+    }
+  ],
+  "connections": {
+    "VerityFlow webhook": { "main": [[{ "node": "Shared secret OK?", "type": "main", "index": 0 }]] },
+    "Shared secret OK?": { "main": [[{ "node": "Send WhatsApp template", "type": "main", "index": 0 }], []] }
+  },
+  "settings": {},
+  "meta": { "notes": "Template 'verityflow_invoice_confirm' must be approved by Meta with 4 body variables and 2 quick-reply buttons (Confirm, Dispute)." }
+}
