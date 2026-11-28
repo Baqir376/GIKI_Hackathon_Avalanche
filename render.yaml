@@ -13,7 +13,8 @@ services:
       - { key: APP_ENV, value: prod }
       - { key: DEMO_AUTH, value: "true" }
       - { key: DATA_DIR, value: /app/data }
-      - { key: STORE_BACKEND, value: memory }
+      # Supabase is used when SUPABASE_URL is set below; empty -> local file store (resets on restart)
+      - { key: STORE_BACKEND, value: supabase }
       - { key: MALLOC_ARENA_MAX, value: "2" }
       - { key: CHAIN_ID, value: "43113" }
       - { key: CHAIN_RPC_URL, value: https://api.avax-test.network/ext/bc/C/rpc }
@@ -32,6 +33,8 @@ services:
       - { key: HMAC_SECRET, sync: false }
       - { key: HMAC_KEY_VERSION, sync: false }
       - { key: GROQ_API_KEY, sync: false }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
       - { key: ADMIN_PRIVATE_KEY, sync: false }
       - { key: REGISTRAR_PRIVATE_KEY, sync: false }
       - { key: BANK_A_PRIVATE_KEY, sync: false }
