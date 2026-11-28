@@ -13,7 +13,7 @@ from app.services.events import log_event
 from app.store import get_store
 
 log = logging.getLogger("indexer")
-MAX_RANGE = 2000  # public Fuji RPC limits eth_getLogs ranges
+MAX_RANGE = 90  # the public Fuji RPC rejects eth_getLogs spans over 100 blocks
 
 
 def _start_block(chain) -> int:
