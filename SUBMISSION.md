@@ -16,7 +16,7 @@ Enterprise · RWA · DeFi
 Solidity · TypeScript · React · Next.js · Python · Foundry · viem
 
 ## Code repository
-https://github.com/<you>/verityflow   ← must be public (not created yet)
+https://github.com/Baqir376/GIKI_Hackathon_Avalanche
 
 ## Website or demo link
 <public URL of the deployed frontend>   ← needed to submit (or put the demo video link in the video field)
