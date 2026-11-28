@@ -41,6 +41,7 @@ class Indexer(threading.Thread):
         state = store.get("events", "_indexer_state")
         self.last_block = state["data"]["last_block"] if state else _start_block(chain) - 1
         banks = demo.bank_address_map()
+        backoff = self.interval
         while not self.stop_flag.is_set():
             try:
                 head = chain.block_number()
@@ -55,8 +56,11 @@ class Indexer(threading.Thread):
                                   id=f"chain_{ev['tx_hash']}_{ev['log_index']}")
                     self.last_block = to
                     store.put("events", {"id": "_indexer_state", "type": "_state", "data": {"last_block": to}})
+                    time.sleep(0.4)  # pace catch-up: the public RPC rate-limits bursts (429)
                 self.healthy = True
-            except Exception as exc:  # RPC hiccup: keep going, surface health
+                backoff = self.interval
+            except Exception as exc:  # RPC hiccup: keep going, surface health, back off on rate limits
                 self.healthy = False
                 log.warning("indexer error: %s", exc)
-            time.sleep(self.interval)
+                backoff = min(backoff * 2, 30.0)
+            time.sleep(backoff)

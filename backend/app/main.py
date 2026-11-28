@@ -80,6 +80,12 @@ def require_role(*roles: str):
 
 
 # ───────────────────────────── health / demo ─────────────────────
+@app.get("/api/live")
+def live():
+    """Liveness for the host's health checker: no network calls, always fast."""
+    return {"ok": True}
+
+
 @app.get("/api/health")
 def health():
     chain = get_chain()
