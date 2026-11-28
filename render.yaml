@@ -1,0 +1,45 @@
+# Render blueprint: VerityFlow backend (API + the four verifier nodes) against Avalanche Fuji.
+# Dashboard → New → Blueprint → pick this repo. Fill every `sync: false` value from your local .env / .env.fuji.
+services:
+  - type: web
+    name: verityflow-api
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/Dockerfile
+    dockerContext: .
+    dockerCommand: sh deploy/start.sh
+    healthCheckPath: /api/health
+    envVars:
+      - { key: APP_ENV, value: prod }
+      - { key: DEMO_AUTH, value: "true" }
+      - { key: DATA_DIR, value: /app/data }
+      - { key: STORE_BACKEND, value: memory }
+      - { key: MALLOC_ARENA_MAX, value: "2" }
+      - { key: CHAIN_ID, value: "43113" }
+      - { key: CHAIN_RPC_URL, value: https://api.avax-test.network/ext/bc/C/rpc }
+      - { key: EXPLORER_TX_URL, value: https://testnet.snowtrace.io/tx/ }
+      - { key: REGISTRY_ADDRESS, value: "0x268A8E43182714Ecb10dD238a6DF66b8004873E2" }
+      - { key: GROQ_VISION_MODEL, value: qwen/qwen3.8-27b }
+      - { key: GROQ_TEXT_MODEL, value: openai/gpt-oss-120b }
+      - { key: VERIFIER_IDENTITY_URL, value: http://127.0.0.1:8100/identity }
+      - { key: VERIFIER_INVOICE_URL, value: http://127.0.0.1:8100/invoice }
+      - { key: VERIFIER_BUYER_ACK_URL, value: http://127.0.0.1:8100/buyer_ack }
+      - { key: VERIFIER_DUPLICATE_URL, value: http://127.0.0.1:8100/duplicate }
+      # set after the Vercel site exists (its https URL):
+      - { key: PUBLIC_APP_URL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      # secrets — paste from your local .env / .env.fuji, never commit them:
+      - { key: HMAC_SECRET, sync: false }
+      - { key: HMAC_KEY_VERSION, sync: false }
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: ADMIN_PRIVATE_KEY, sync: false }
+      - { key: REGISTRAR_PRIVATE_KEY, sync: false }
+      - { key: BANK_A_PRIVATE_KEY, sync: false }
+      - { key: BANK_B_PRIVATE_KEY, sync: false }
+      - { key: BANK_C_PRIVATE_KEY, sync: false }
+      - { key: ISSUER_PRIVATE_KEY, sync: false }
+      - { key: BUYER_CUSTODIAL_PRIVATE_KEY, sync: false }
+      - { key: VERIFIER_IDENTITY_PRIVATE_KEY, sync: false }
+      - { key: VERIFIER_INVOICE_PRIVATE_KEY, sync: false }
+      - { key: VERIFIER_BUYER_ACK_PRIVATE_KEY, sync: false }
+      - { key: VERIFIER_DUPLICATE_PRIVATE_KEY, sync: false }
