@@ -19,7 +19,7 @@ Solidity · TypeScript · React · Next.js · Python · Foundry · viem
 https://github.com/Baqir376/GIKI_Hackathon_Avalanche
 
 ## Website or demo link
-<public URL of the deployed frontend>   ← needed to submit (or put the demo video link in the video field)
+https://verityflow-rust.vercel.app
 
 ---
 
@@ -51,7 +51,7 @@ The core invariant, enforced atomically in one transaction: **reserved + allocat
   - Two banks race, loser reverted: [0x4275c88e…](https://testnet.snowtrace.io/tx/0x4275c88e0ff058f7d2f47297bf1fdf407bee9288adeec019c090f4619b04ea0f)
 
 ## Try it
-Open the site → **Live demo**. A 30-second tour explains the workspace; a dark "Up next" card walks you through seven steps and switches seats (Supplier, Buyer, Banks A–C, Verifier ops, Network admin) for you. **Attack Mode** runs nine real attacks against the live API and contract — forged signatures, value inflation, races, replays, hijacking another bank's reservation, peeking at a rival's data — all blocked.
+Open [verityflow-rust.vercel.app](https://verityflow-rust.vercel.app) → **Live demo**. (The free-tier backend sleeps when idle; the first load can take ~40 seconds.) A 30-second tour explains the workspace; a dark "Up next" card walks you through seven steps and switches seats (Supplier, Buyer, Banks A–C, Verifier ops, Network admin) for you. **Attack Mode** runs nine real attacks against the live API and contract — forged signatures, value inflation, races, replays, hijacking another bank's reservation, peeking at a rival's data — all blocked.
 
 ## Privacy, honestly
 Original invoices, bank statements and credit models never leave their owner; only commitments, signed claims and capacity are shared, and cross-bank data requests are denied and audited. All data is synthetic, FBR is mocked and finalize/settlement are simulated ledger milestones, not bank transfers. Fuji state is public, so confidential allocations (permissioned L1 / ZK) are production work and not claimed here.
