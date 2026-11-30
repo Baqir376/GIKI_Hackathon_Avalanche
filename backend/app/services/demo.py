@@ -101,6 +101,18 @@ def write_reference_data(fbr_registry: dict | None = None) -> None:
         (ref / "fbr_registry.json").write_text(json.dumps(fbr_registry, indent=1))
 
 
+def restore_reference_data() -> None:
+    """Rebuild the verifiers' reference files on every start. Hosted containers lose their disk on each restart or
+    wake from sleep, while the store (Supabase) persists, so the FBR entries of generated invoices live in the store."""
+    s = get_settings()
+    fbr_path = s.data_dir / "reference" / "fbr_registry.json"
+    registry = json.loads(fbr_path.read_text()) if fbr_path.exists() else {}
+    for row in get_store().find("events", type="_state"):
+        if str(row.get("id", "")).startswith("_fbr_"):
+            registry[row["data"]["fbr"]] = row["data"]["entry"]
+    write_reference_data(registry)
+
+
 def seed() -> None:
     store = get_store()
     for o in ORGS:

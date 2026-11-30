@@ -35,6 +35,7 @@ ALLOWED = {"application/pdf": b"%PDF", "image/png": b"\x89PNG", "image/jpeg": b"
 async def lifespan(_: FastAPI):
     if not get_store().find("users"):
         demo.seed()
+    demo.restore_reference_data()
     indexer.start()
     yield
     indexer.stop_flag.set()
@@ -197,7 +198,10 @@ def fresh_invoice():
     import json as _json
     reg = _json.loads(reg_path.read_text()) if reg_path.exists() else {}
     reg[inv["fbr"]] = mk.registry_entry(inv)
+    reg_path.parent.mkdir(parents=True, exist_ok=True)
     reg_path.write_text(_json.dumps(reg, indent=1))
+    get_store().put("events", {"id": f"_fbr_{inv['fbr']}", "type": "_state",
+                               "data": {"fbr": inv["fbr"], "entry": reg[inv["fbr"]]}})  # survives container restarts
     get_store().put("events", {"id": "_fresh_invoice", "type": "_state", "data": {"n": n}})
     return {"n": n, "invoice_number": inv["number_a"], "fbr": inv["fbr"]}
 
@@ -205,7 +209,10 @@ def fresh_invoice():
 @app.get("/api/demo/fresh-invoice/latest")
 def fresh_invoice_latest():
     row = get_store().get("events", "_fresh_invoice")
-    return {"n": row["data"]["n"]} if row else {"n": None}
+    n = row["data"]["n"] if row else None
+    if n is not None and not (settings.data_dir / "demo_invoices" / f"{n}_classic.pdf").exists():
+        n = None  # PDFs live on the container disk, which a restart wipes: the client generates a new pair
+    return {"n": n}
 
 
 @app.get("/api/demo/fresh-invoice/{n}/{kind}")
