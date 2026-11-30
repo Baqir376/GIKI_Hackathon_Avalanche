@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import pathlib
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -80,10 +81,28 @@ def require_role(*roles: str):
 
 
 # ───────────────────────────── health / demo ─────────────────────
+_STARTED = time.time()
+
+
 @app.get("/api/live")
 def live():
-    """Liveness for the host's health checker: no network calls, always fast."""
-    return {"ok": True}
+    """Liveness for the host's health checker: no network calls, always fast. Also reports uptime and
+    memory of every process in the container (Linux /proc), to tell a sleep/restart from an out-of-memory kill."""
+    out = {"ok": True, "uptime_s": round(time.time() - _STARTED)}
+    procs = pathlib.Path("/proc")
+    if procs.exists():
+        mem = {}
+        for d in procs.iterdir():
+            try:
+                status = (d / "status").read_text()
+            except (OSError, ValueError):
+                continue
+            fields = dict(line.split(":", 1) for line in status.splitlines() if ":" in line)
+            if "VmRSS" in fields:
+                mem[f"{d.name}:{fields['Name'].strip()}"] = int(fields["VmRSS"].split()[0]) // 1024
+        out["rss_mb"] = mem
+        out["rss_total_mb"] = sum(mem.values())
+    return out
 
 
 @app.get("/api/health")
